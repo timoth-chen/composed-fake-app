@@ -890,6 +890,10 @@ function setRecording(active){
  render();
 }
 $('#record-mode').onclick=()=>setRecording(!recordingActivity);
+// Recording tools are available on the explicit recording URL.
+if (new URLSearchParams(location.search).get('recording') !== '1') {
+ for (const control of ['#record-mode', '#reset-demo']) $(control).style.display = 'none';
+}
 
 preloadRail();
 loadPlan();
