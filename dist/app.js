@@ -127,7 +127,7 @@ let committedTodayState=null;
 const todayRenderKeys=['rankStyle','occasion','energy','index','alternate','swap','modelAngle','reasonIndex','timing','timingEditing','planDate'];
 async function render({top=false}={}){const previousTab=$('#screen').className;const revision=++modelRenderRevision;if(state.tab==='Today'&&outfitVisible())preloadTodayModels();let content=({Today:today,Wardrobe:wardrobe,Shopping:verdict,Log:log})[state.tab]();let views=state.tab==='Today'?content.match(/<div class="segmented" aria-label="Today views">[\s\S]*?<\/div>/)?.[0]:'';if(views)content=content.replace(views,'');let page=null;
 if(state.tab==='Today'&&outfitVisible()&&window.Image){page=document.createElement('div');page.className='page';page.innerHTML=content;const viewer=page.querySelector('#model-viewer');if(viewer){const screen=$('#screen'),bar=$('#today-wear-bar');screen.setAttribute('aria-busy','true');const enabled=[...screen.querySelectorAll('.stylist-pick button:not(:disabled), #outfit-intake button:not(:disabled)')];enabled.forEach(button=>button.disabled=true);if(committedTodayState){if($('#occasion'))$('#occasion').value=String(committedTodayState.occasion);if($('#energy'))$('#energy').value=committedTodayState.energy;}try{await Promise.all([...viewer.querySelectorAll('img')].map(image=>image.decode()));const sheet=viewer.querySelector('.model-turn-sheet');if(sheet?.naturalWidth)viewer.querySelector('.model-turn-clip').style.aspectRatio=String(sheet.naturalWidth/4/sheet.naturalHeight);}catch(error){if(revision===modelRenderRevision){if(committedTodayState)Object.assign(state,committedTodayState);screen.removeAttribute('aria-busy');enabled.forEach(button=>button.disabled=false);toast('Outfit image could not load. Please try again.');}return;}if(revision!==modelRenderRevision)return;}}
-if(revision!==modelRenderRevision)return;if(rackCarousel){rackCarousel.destroy();rackCarousel=null;}$('#tabs').innerHTML=Object.keys(icons).map(t=>btn(`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[t]}</svg>${t}`,`data-tab="${t}" aria-current="${t===state.tab?'page':'false'}"`,t===state.tab?'active':'')).join('');$('#screen').className='screen-'+state.tab.toLowerCase();$('#screen').classList.toggle('today-has-wear-bar',state.tab==='Today'&&wearBarVisible());if(page)$('#screen').replaceChildren(page);else $('#screen').innerHTML=`<div class="page">${content}</div>`;$('#screen').removeAttribute('aria-busy');if(top||previousTab!==$('#screen').className){$('#screen').scrollTo({top:0,behavior:'instant'});dismissToast();}$('#today-views').innerHTML=views||'';$('#today-views').hidden=!views;const footer=document.querySelector('.app-shell>footer');if(footer)footer.textContent=state.tab==='Wardrobe'?'Wardrobe edits stay in this browser.':state.tab==='Log'?'Activity is stored in this browser.':'Wardrobe edits stay in this browser. Demo log resets on reload.';let wearBar=$('#today-wear-bar');if(state.tab==='Today'&&wearBarVisible()){if(!wearBar){wearBar=document.createElement('div');wearBar.id='today-wear-bar';$('#tabs').before(wearBar);}wearBar.innerHTML=todayWearBar();wearBar.inert=false;}else if(wearBar)wearBar.remove();if(state.tab==='Today')committedTodayState=Object.fromEntries(todayRenderKeys.map(key=>[key,state[key]]));applyRecordingPresentation();bind();bindToday();bindEditor();mountRack();if(window.requestAnimationFrame)bindModelViewer();}
+if(revision!==modelRenderRevision)return;if(rackCarousel){rackCarousel.destroy();rackCarousel=null;}$('#tabs').innerHTML=Object.keys(icons).map(t=>btn(`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[t]}</svg>${t}`,`data-tab="${t}" aria-current="${t===state.tab?'page':'false'}"`,t===state.tab?'active':'')).join('');$('#screen').className='screen-'+state.tab.toLowerCase();$('#screen').classList.toggle('today-has-wear-bar',state.tab==='Today'&&wearBarVisible());if(page)$('#screen').replaceChildren(page);else $('#screen').innerHTML=`<div class="page">${content}</div>`;$('#screen').removeAttribute('aria-busy');if(top||previousTab!==$('#screen').className){$('#screen').scrollTo({top:0,behavior:'instant'});dismissToast();}$('#today-views').innerHTML=views||'';$('#today-views').hidden=!views;const footer=document.querySelector('.app-shell>footer');if(footer)footer.textContent=state.tab==='Wardrobe'?'Wardrobe edits stay in this browser.':state.tab==='Log'?'Activity is stored in this browser.':'Wardrobe edits stay in this browser. Demo log resets on reload.';let wearBar=$('#today-wear-bar');if(state.tab==='Today'&&wearBarVisible()){if(!wearBar){wearBar=document.createElement('div');wearBar.id='today-wear-bar';$('#tabs').before(wearBar);}wearBar.innerHTML=todayWearBar();wearBar.inert=false;}else if(wearBar)wearBar.remove();if(state.tab==='Today')committedTodayState=Object.fromEntries(todayRenderKeys.map(key=>[key,state[key]]));bind();bindToday();bindEditor();mountRack();if(window.requestAnimationFrame)bindModelViewer();}
 const historyKey = metadataKey + '.history.v2';
 const stylePreferenceKey = metadataKey + '.my-style';
 const legacyPlanKey = metadataKey + '.planned-outfit';
@@ -168,8 +168,6 @@ function tomorrowDate(now = new Date()) {
  tomorrow.setDate(tomorrow.getDate()+1);
  return localDate(tomorrow);
 }
-let recordingActivity = null;
-
 function localDate(date = new Date()) {
  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(part=>String(part).padStart(2,'0')).join('-');
 }
@@ -186,7 +184,6 @@ function validFit(ids) {
  return Array.isArray(ids)&&ids.length>0&&ids.length<=items.length&&new Set(ids).size===ids.length&&ids.every(id=>Number.isInteger(id)&&items[id]);
 }
 function persist() {
- if(recordingActivity)return;
  try {
   localStorage.setItem(historyKey,JSON.stringify({saved:state.saved,savedFits,logs:state.logs,liked:[...state.liked],plans,accepted:[...accepted],dark:darkPreference,draft:state.fit,anchor:state.anchor}));
   return true;
@@ -487,7 +484,7 @@ function bindToday() {
    const plan={date:outfitDate(),occasion:state.occasion,energy:state.energy,alternate:state.alternate,rankStyle:state.rankStyle};
    plans=plans.filter(row=>row.date!==plan.date);
    plans.push(plan);
-   if(state.recoveringPlan&&!recordingActivity&&persist()){
+   if(state.recoveringPlan&&persist()){
     undatedPlan=null;
     state.recoveringPlan=false;
     try{localStorage.removeItem(legacyPlanKey);}catch{}
@@ -794,7 +791,7 @@ function styleMix(pieces){const data=styleMixData(pieces),worn=state.mix==='Worn
 function log(){let worn=state.logs.filter(l=>l.type==='wore'),skipped=state.logs.filter(l=>l.type==='skipped'),used=new Set(worn.flatMap(l=>l.ids)),mix=state.mix==='Owned'?items:state.mix==='Liked'?items.filter(p=>state.liked.has(p.id)):worn.flatMap(l=>l.ids.map(id=>items[id]));let counts={};worn.forEach(l=>l.ids.forEach(id=>counts[id]=(counts[id]||0)+1));let sorted=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);return `<h2>Your outfit log</h2><p class="sub">Track what you wore, saved and liked.</p><div class="stats"><div class="stat"><b>${new Set(state.logs.map(log=>log.date)).size}</b><span>Days logged</span></div><div class="stat"><b>${used.size} <small>of ${items.length}</small></b><span>Closet pieces worn</span></div></div>${[['WORE IT',worn],['DIDN’T WEAR IT',skipped]].map(([title,logs])=>`<p class="section-label">${title} · ${logs.length}</p>${logs.length?logs.map(l=>`<div class="log-row">${l.name}<br><small>${l.ids.map(i=>items[i].name).join(' · ')}<br>${displayDate(l.date)}${l.reason?' · '+escapeHTML(l.reason):''}</small></div>`).join(''):'<p class="empty">No outfits logged here yet.</p>'}`).join('')}<p class="section-label">PIECE WEAR COUNTS</p>${sorted.length?sorted.map(id=>`<div class="log-row">${items[id].name}<br><small>${counts[id]} ${counts[id]===1?'wear':'wears'}</small></div>`).join(''):'<p class="empty">Log a wear to see all the pieces you have worn.</p>'}${styleMix(mix)}
  <section class="log-collection"><h3>Saved outfits</h3>${state.saved.length?state.saved.map(fit=>`<div class="log-row">${fit.map(id=>escapeHTML(items[id].name)).join(' · ')}</div>`).join(''):'<p class="empty">No outfits saved yet.</p>'}</section>
  <section class="log-collection"><h3>Saved fits</h3>${savedFits.map(fit=>`<p>${fit.map(id=>escapeHTML(items[id].name)).join(' · ')}</p>`).join('')||'<p class="empty">No fits saved yet.</p>'}</section>
- <section class="log-collection"><h3>Planned outfits</h3>${undatedPlan&&!recordingActivity?btn('Choose a date for your previous plan','id="recover-plan"'):''}${[...plans].sort((a,b)=>a.date.localeCompare(b.date)).map(plan=>btn(`${displayDate(plan.date)} · ${occasions[plan.occasion]}`,`data-plan-date="${plan.date}"`)).join('')||'<p class="empty">No outfits planned yet.</p>'}</section>
+ <section class="log-collection"><h3>Planned outfits</h3>${undatedPlan?btn('Choose a date for your previous plan','id="recover-plan"'):''}${[...plans].sort((a,b)=>a.date.localeCompare(b.date)).map(plan=>btn(`${displayDate(plan.date)} · ${occasions[plan.occasion]}`,`data-plan-date="${plan.date}"`)).join('')||'<p class="empty">No outfits planned yet.</p>'}</section>
  <section class="log-collection"><h3>Liked garments</h3>${state.liked.size?[...state.liked].map(id=>`<div class="log-row">${escapeHTML(items[id].name)}</div>`).join(''):'<p class="empty">No garments liked yet.</p>'}</section>
  <div class="hint">Activity is stored in this browser.</div>`}
 function choose(){state.index=state.occasion;state.alternate=false;state.swap=null;state.refining=false;state.swapDraft=null;state.modelAngle=0;state.reasonIndex=0}
@@ -869,28 +866,6 @@ function bind(){if($('.mix-disclosure'))$('.mix-disclosure').ontoggle=e=>{state.
 const preloadedModelSources=new Set();
 function preloadTodayModels(){if(!window.Image)return;if(state.occasion===3){const image=new Image();image.src=workOutfit().sheet;image.decode().catch(()=>{});return;}for(const alternate of [0,1]){const src=outfitPool.get(`${state.occasion}:${state.energy}:${alternate}`)?.sheet;if(!src||preloadedModelSources.has(src))continue;preloadedModelSources.add(src);const image=new Image();image.src=src;image.decode().catch(()=>{preloadedModelSources.delete(src);});}}
 function preloadRail(){if(!window.Image)return;for(const p of items.filter(p=>p.cat!=='shoes')){const photo=railPhoto(p);if(!photo)continue;for(const src of new Set([photo.front,photo.side])){const image=new Image();image.src=src;image.decode().catch(()=>{});}}}
-function clearRecordingActivity(){
- state.saved=[];state.logs=[];state.liked=new Set();state.fit=[];state.anchor=null;state.critique=null;plans=[];savedFits=[];accepted=new Set();
-}
-function setRecording(active){
- if(active && !recordingActivity){
-  recordingActivity={saved:state.saved,logs:state.logs,liked:state.liked,fit:state.fit,anchor:state.anchor,critique:state.critique,plans,savedFits,accepted};
-  clearRecordingActivity();
- }else if(!active && recordingActivity){
-  ({plans,savedFits,accepted}=recordingActivity);
-  Object.assign(state,{saved:recordingActivity.saved,logs:recordingActivity.logs,liked:recordingActivity.liked,fit:recordingActivity.fit,anchor:recordingActivity.anchor,critique:recordingActivity.critique});
-  recordingActivity=null;
- }
- document.body.classList.toggle('record-mode',active);
- $('#record-mode').setAttribute('aria-pressed',String(active));
- $('#record-mode').textContent=active?'Exit recording':'Clean recording';
- $('.settings-menu').open=false;
- dismissToast();
- window.getSelection?.().removeAllRanges();
- render();
-}
-$('#record-mode').onclick=()=>setRecording(!recordingActivity);
-
 preloadRail();
 loadPlan();
 function theme(){
@@ -970,9 +945,7 @@ function resetFlow(){
  dismissToast();
  render({top:true});
 }
-$('#reset-demo').onclick=()=>{if(!recordingActivity)setRecording(true);else clearRecordingActivity();resetFlow();};
 $('#clear-history').onclick=()=>{
- if(recordingActivity){toast('Exit recording to clear browser history.');return;}
  if(!window.confirm('Clear saved outfits, fits, plans, favourites and wear history from this browser?'))return;
  state.saved=[];state.logs=[];state.liked.clear();accepted.clear();plans=[];savedFits=[];undatedPlan=null;state.fit=[];state.anchor=null;
  try{localStorage.removeItem(legacyPlanKey);}catch{}
@@ -1005,5 +978,3 @@ $('#settings-export').onclick=exportWardrobe;
 theme();
 preloadTodayModels();
 render();
-
-function applyRecordingPresentation(){const lines=['Swaps come from your 21-piece demo wardrobe.','Sample advice based on this wardrobe.','Activity is stored in this browser.','Wardrobe edits stay in this browser.'];document.querySelectorAll('#screen p,#screen span,#screen .hint').forEach(el=>{if(lines.includes(el.textContent.trim()))el.setAttribute('data-recording-demo','');});}

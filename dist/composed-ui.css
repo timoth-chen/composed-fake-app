@@ -27,7 +27,6 @@ body.dark {
   --action-text: #182720;
   --preview: #303c34;
 }
-body.record-mode, body.dark.record-mode { background: var(--paper); }
 .app-shell { font: 400 15px/1.5 var(--font); }
 .app-shell :is(button, input, select, textarea) { font-family: var(--font); }
 .app-shell.phone > header { width: calc(100% - 2 * var(--gutter)); }
@@ -144,7 +143,7 @@ body.dark .app-shell .screen-today .daily-outfit .outfit-photo {
 .app-shell .screen-today .daily-outfit .wardrobe-source { margin: 0; color: var(--muted); }
 .app-shell .screen-today .daily-wear, .app-shell .screen-today .daily-why { margin-top: 24px; padding-top: 20px; }
 .app-shell .page .why-summary { border-inline-start: 3px solid var(--blue); padding-inline-start: 12px; }
-.app-shell :is(.why-details, .recording-choices) > summary { min-height: 44px; padding-block: 10px; color: var(--accent); cursor: pointer; }
+.app-shell .why-details > summary { min-height: 44px; padding-block: 10px; color: var(--accent); cursor: pointer; }
 .app-shell #today-wear-bar,
 body.dark .app-shell #today-wear-bar {
   color: var(--ink);
@@ -234,15 +233,6 @@ body.dark .app-shell .wordmark .brand-dark { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .app-shell *, .app-shell *::before, .app-shell *::after { scroll-behavior: auto !important; }
 }
-.app-shell .app-header-tools #record-mode {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--muted);
-  background: transparent;
-  font: 500 12px/1.25 var(--font);
-}
 .app-shell .wordmark img { border-radius: 12px; }
 .app-shell .pick-actions > select { min-height: 44px; padding: 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .app-shell .stylist-pick .outfit-piece-thumb { min-width: 0; }
@@ -269,7 +259,7 @@ body.dark .app-shell .wordmark .brand-dark { display: block; }
   width: min(250px, 82vw); gap:4px; padding:12px; border:1px solid var(--line);
   border-radius:12px; background:var(--surface); box-shadow:0 8px 24px #0002;
 }
-.app-shell .settings-menu button, .app-shell .settings-menu #record-mode { width:100%; min-height:44px; text-align:left; padding-inline:12px; font:inherit; }
+.app-shell .settings-menu button { width:100%; min-height:44px; text-align:left; padding-inline:12px; font:inherit; }
 .app-shell .settings-menu p { margin:8px 4px 4px; color:var(--muted); font-size:12px; }
 .app-shell .stylist-intake { margin:0 auto; padding:16px 0; }
 .app-shell .stylist-intake h2 { margin:8px 0 4px; }
@@ -320,11 +310,10 @@ body.dark .stylist-form input[type=date] { color-scheme:dark; }
 #toast.show { display:flex; opacity:1; }
 #toast-dismiss { color:inherit; background:transparent; border:0; min-width:44px; min-height:44px; font-size:20px; }
 @media(min-width:900px) {
- body:not(.record-mode) .app-shell #screen.screen-today > .page:has(.stylist-pick) { max-width:1080px; }
- body:not(.record-mode) .app-shell .stylist-pick { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; align-items:start; }
- body:not(.record-mode) .pick-details { padding-top:44px; }
+ body .app-shell #screen.screen-today > .page:has(.stylist-pick) { max-width:1080px; }
+ body .app-shell .stylist-pick { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; align-items:start; }
+ body .pick-details { padding-top:44px; }
 }
-body.record-mode .app-shell #screen > .page { max-width:480px; }
 
 .app-shell .pick-tools button { display:grid; place-items:center; }
 .app-shell #screen.screen-today { overflow-anchor:none; }

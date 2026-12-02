@@ -16,7 +16,6 @@
 .today-first-actions{padding-top:8px}.app-shell .today-first-actions .another-outfit{display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid #7a263f;color:#7a263f;background:#fff;border-radius:6px;font-size:13px;font-weight:500}
 
 .app-shell .screen-today .daily-outfit .pick-heading{margin-top:20px}
-body.record-mode .prototype-badge,body.record-mode .demo-label,body.record-mode .app-shell>footer{display:none!important}
 @media(min-width:700px){.app-shell .screen-today .daily-outfit .outfit-photo{height:clamp(160px,calc(100dvh - 510px),440px)}}
 @media(max-height:650px){.app-shell .screen-today .daily-outfit .controls{margin:6px 0}.app-shell .screen-today .daily-outfit .purpose-weather{margin-bottom:3px}.app-shell .screen-today .daily-outfit .outfit-photo{height:110px}}
 @media(max-height:650px){.app-shell .screen-today .daily-outfit .outfit-photo{height:82px}}
@@ -27,7 +26,6 @@ body.record-mode .prototype-badge,body.record-mode .demo-label,body.record-mode 
 /* Respect the app theme while retaining the requested fixed cream model canvas. */
 body.dark .app-shell #screen.screen-today{background:#191b1e;color:#efeae0}
 body.dark .app-shell #screen.screen-today>.page{--paper:#191b1e;--ink:#efeae0;--muted:#b6b8af;--line:#45483f;--accent:#c995a1}
-body.dark.record-mode{background:#191b1e}
 .app-shell .screen-today .daily-outfit .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .app-shell .screen-today .daily-outfit .controls label{font-size:12px;letter-spacing:0;line-height:1.4;min-width:0}
 .app-shell .screen-today .daily-outfit .controls select{height:52px;min-height:52px;width:100%;font-size:16px;line-height:1.4;padding:12px 9px;color:var(--ink);background:var(--paper);border-color:var(--line);color-scheme:light}
@@ -105,9 +103,6 @@ body.dark .app-shell .screen-today .today-first-actions .another-outfit{border-c
 .app-shell .screen-today #lock-tomorrow:disabled{opacity:.4;cursor:default}
 
 /* Clean presentation is the default for the demo. */
-body.record-mode [data-recording-demo]{display:none!important}
-body.record-mode,body.record-mode *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
-body.record-mode .style-mix-panel:has([data-mix-selected-total="0"]) .mix-breakdowns{display:none}
 .app-shell #screen.today-has-wear-bar>.page{padding-bottom:160px}
 .app-shell #screen.screen-today{scroll-padding-top:20px;scroll-padding-bottom:100px}
 

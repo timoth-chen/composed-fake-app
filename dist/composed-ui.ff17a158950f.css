@@ -27,7 +27,6 @@ body.dark {
   --action-text: #182720;
   --preview: #303c34;
 }
-body.record-mode, body.dark.record-mode { background: var(--paper); }
 .app-shell { font: 400 15px/1.5 var(--font); }
 .app-shell :is(button, input, select, textarea) { font-family: var(--font); }
 .app-shell.phone > header { width: calc(100% - 2 * var(--gutter)); }
@@ -144,7 +143,7 @@ body.dark .app-shell .screen-today .daily-outfit .outfit-photo {
 .app-shell .screen-today .daily-outfit .wardrobe-source { margin: 0; color: var(--muted); }
 .app-shell .screen-today .daily-wear, .app-shell .screen-today .daily-why { margin-top: 24px; padding-top: 20px; }
 .app-shell .page .why-summary { border-inline-start: 3px solid var(--blue); padding-inline-start: 12px; }
-.app-shell :is(.why-details, .recording-choices) > summary { min-height: 44px; padding-block: 10px; color: var(--accent); cursor: pointer; }
+.app-shell .why-details > summary { min-height: 44px; padding-block: 10px; color: var(--accent); cursor: pointer; }
 .app-shell #today-wear-bar,
 body.dark .app-shell #today-wear-bar {
   color: var(--ink);
@@ -189,6 +188,9 @@ body.dark .app-shell #today-wear-bar button {
   --action: #202426;
   --preview: #e3e9ec;
   --blue: #607e92;
+  --style-match-strong: var(--blue);
+  --style-match-moderate: #a18d70;
+  --style-match-weak: #b47c72;
 }
 body.dark {
   --paper: #171819;
@@ -231,15 +233,6 @@ body.dark .app-shell .wordmark .brand-dark { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .app-shell *, .app-shell *::before, .app-shell *::after { scroll-behavior: auto !important; }
 }
-.app-shell .app-header-tools #record-mode {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--muted);
-  background: transparent;
-  font: 500 12px/1.25 var(--font);
-}
 .app-shell .wordmark img { border-radius: 12px; }
 .app-shell .pick-actions > select { min-height: 44px; padding: 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .app-shell .stylist-pick .outfit-piece-thumb { min-width: 0; }
@@ -266,7 +259,7 @@ body.dark .app-shell .wordmark .brand-dark { display: block; }
   width: min(250px, 82vw); gap:4px; padding:12px; border:1px solid var(--line);
   border-radius:12px; background:var(--surface); box-shadow:0 8px 24px #0002;
 }
-.app-shell .settings-menu button, .app-shell .settings-menu #record-mode { width:100%; min-height:44px; text-align:left; padding-inline:12px; font:inherit; }
+.app-shell .settings-menu button { width:100%; min-height:44px; text-align:left; padding-inline:12px; font:inherit; }
 .app-shell .settings-menu p { margin:8px 4px 4px; color:var(--muted); font-size:12px; }
 .app-shell .stylist-intake { margin:0 auto; padding:16px 0; }
 .app-shell .stylist-intake h2 { margin:8px 0 4px; }
@@ -317,11 +310,10 @@ body.dark .stylist-form input[type=date] { color-scheme:dark; }
 #toast.show { display:flex; opacity:1; }
 #toast-dismiss { color:inherit; background:transparent; border:0; min-width:44px; min-height:44px; font-size:20px; }
 @media(min-width:900px) {
- body:not(.record-mode) .app-shell #screen.screen-today > .page:has(.stylist-pick) { max-width:1080px; }
- body:not(.record-mode) .app-shell .stylist-pick { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; align-items:start; }
- body:not(.record-mode) .pick-details { padding-top:44px; }
+ body .app-shell #screen.screen-today > .page:has(.stylist-pick) { max-width:1080px; }
+ body .app-shell .stylist-pick { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:32px; align-items:start; }
+ body .pick-details { padding-top:44px; }
 }
-body.record-mode .app-shell #screen > .page { max-width:480px; }
 
 .app-shell .pick-tools button { display:grid; place-items:center; }
 .app-shell #screen.screen-today { overflow-anchor:none; }
@@ -420,7 +412,6 @@ body.record-mode .app-shell #screen > .page { max-width:480px; }
 .app-shell .stylist-pick .frame-viewer img{width:100%;height:100%;object-fit:contain}
 .app-shell .stylist-pick .pick-rotation{display:grid;grid-template-columns:44px minmax(92px,auto) 44px;align-items:center;gap:8px;margin:4px 0}
 .app-shell .stylist-pick .pick-rotation button{min-width:44px;min-height:44px;margin:0;padding:0;font-size:22px;background:transparent}
-.app-shell .stylist-pick .pick-rotation p{margin:0}
 .app-shell .stylist-pick .pick-actions{margin:0;padding:0;gap:8px}
 .app-shell .stylist-pick .pick-actions > .primary{width:100%;min-height:44px}
 .app-shell .stylist-pick .wear-confirmation{display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -481,16 +472,31 @@ body.dark .app-shell:has(:is(.screen-today,.screen-shopping)) > header .wordmark
 .app-shell .screen-today .stylist-pick .model-viewer{--outfit-height:clamp(210px,39dvh,450px);border:0;background:#e0d2c5!important}
 .app-shell .screen-today .stylist-pick .frame-viewer{background:#e0d2c5!important}
 .app-shell .stylist-pick #save-recommendation{
- position:absolute;right:8px;top:8px;width:44px;height:44px;padding:0;margin:0;display:grid;place-items:center;
- background:var(--surface);color:var(--ink);border:0;border-radius:8px;
+ position:absolute;inset-inline-end:0;bottom:0;width:44px;height:44px;padding:0;margin:0;display:grid;place-items:center;
+ background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;
 }
 .app-shell .stylist-pick .pick-rotation{
- position:absolute;bottom:6px;left:50%;transform:translateX(-50%);margin:0;gap:8px;white-space:nowrap;
+ position:relative;width:max-content;margin:8px auto 0;gap:8px;white-space:nowrap;
+ grid-template-columns:44px 64px 44px;
 }
-.app-shell .stylist-pick .pick-rotation button,.app-shell .stylist-pick .pick-rotation p{
- background:var(--surface);color:var(--ink);border:0;border-radius:24px;
+.app-shell .stylist-pick .pick-rotation button{
+ background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;
 }
-.app-shell .stylist-pick .pick-rotation p{padding:5px 10px;font-size:12px;font-weight:600}
+.app-shell .stylist-pick :is(.pick-rotation button,#save-recommendation,#model-viewer):focus-visible{
+ outline:2px solid var(--accent);outline-offset:2px;
+}
+.app-shell .stylist-pick #save-recommendation:disabled{opacity:1;color:var(--accent)}
+.app-shell .stylist-pick .angle-indicators{display:flex;justify-content:center;align-items:center;gap:8px}
+.app-shell .stylist-pick .angle-dot{
+ width:8px;height:8px;border-radius:50%;
+ background:transparent;
+ border:1px solid var(--muted);
+}
+.app-shell .stylist-pick .angle-dot.is-active{background:var(--accent);border-color:var(--accent)}
+.app-shell .stylist-pick .angle-status{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap;
+}
 .app-shell .stylist-pick .pick-primary-slot{min-height:46px}
 .app-shell .stylist-pick .pick-primary-slot button{width:100%;height:46px;margin:0;position:relative;border-radius:14px}
 .app-shell .stylist-pick .pick-primary-slot button svg{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
@@ -525,7 +531,12 @@ body.dark .app-shell:has(:is(.screen-today,.screen-shopping)) > header .wordmark
  .app-shell .stylist-form .occasion-chips .choice-chip span{min-height:44px}
  .app-shell .stylist-form #lock-tomorrow{margin-top:4px}
 }
-.app-shell .stylist-pick .pick-photo{padding-bottom:34px;background:#e0d2c5;border-radius:12px}
+.app-shell .stylist-pick .pick-photo{padding-bottom:0}
+.app-shell .screen-today .stylist-pick #model-viewer{margin:0}
+.app-shell .screen-today .stylist-pick #model-viewer img{filter:none;opacity:1}
+body.dark .app-shell .stylist-pick .outfit-piece-thumb{background:#333638;border-color:#545a5d}
+body.dark .app-shell .stylist-form :is(#more-impressions,#edit-today-style){color:#a8c3d6}
+body.dark .app-shell .stylist-form #lock-tomorrow{background:#e3e9ec;border-color:#e3e9ec;color:#171819}
 .app-shell .screen-today .stylist-pick .model-viewer{--outfit-height:clamp(192px,34dvh,420px)}
 @media(max-height:740px) and (max-width:650px){
  .app-shell .screen-today .stylist-pick .model-viewer{--outfit-height:clamp(172px,33dvh,254px)}
@@ -556,4 +567,101 @@ body.dark .app-shell .screen-today .stylist-pick .model-viewer{background:#e0d2c
 @media(max-width:360px){
  .app-shell .today-style-summary{min-height:44px;margin-top:-4px}
  .app-shell .stylist-form #lock-tomorrow{margin-top:0}
+}
+
+/* Compact Shopping result and an accessible, in-place style editor. */
+.app-shell .settings-menu .my-style{display:block;padding:0;border-bottom:1px solid var(--line)}
+.app-shell .my-style summary{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:auto;height:auto;min-height:44px;padding:4px 8px;text-align:start;font-size:14px}
+.app-shell .my-style summary span{font-size:12px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+.app-shell .my-style fieldset{border:0;margin:0;padding:4px;min-width:0}
+.app-shell .my-style legend{font-size:12px;color:var(--muted)}
+.app-shell .style-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.app-shell .style-choice-grid .choice-chip span{font-size:12px;text-align:center;padding:5px}
+.app-shell .style-support:empty,#custom-style-error:empty{display:none}
+.app-shell .style-editor-actions{display:flex;gap:4px;margin:4px}
+.app-shell .style-editor-actions button{padding:4px;font-size:12px;text-align:center}
+.app-shell #custom-style-form{display:grid;gap:4px;padding:4px}
+.app-shell #custom-style-form input{min-height:44px;width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.app-shell .stylist-pick .pick-back{min-width:44px;min-height:44px;margin:-3px 0 0;padding:0;background:transparent;border:0;color:var(--accent);font-size:13px}
+.app-shell .shop-flow .shop-product{grid-template-columns:minmax(90px,34%) 1fr;margin:0 0 12px;gap:12px}
+.app-shell .shop-product .shop-photo img{height:108px}
+.app-shell .shop-flow .shop-verdict{padding:10px 12px}
+.app-shell .shop-flow .shop-verdict h2{font-size:clamp(24px,6vw,32px)}
+.app-shell .shop-score{margin-block:10px 12px}
+.app-shell .shop-score p{font-size:13px;margin:0 0 3px}
+.app-shell .shop-score-track{
+ height:10px;background:var(--surface);border:1px solid var(--muted);
+ border-radius:6px;margin:4px 0 6px;overflow:hidden
+}
+.app-shell .shop-score-track[data-band="strong"]{--style-match-fill:var(--style-match-strong)}
+.app-shell .shop-score-track[data-band="moderate"]{--style-match-fill:var(--style-match-moderate)}
+.app-shell .shop-score-track[data-band="weak"]{--style-match-fill:var(--style-match-weak)}
+.app-shell .shop-score-track span{display:block;height:100%;background:var(--style-match-fill);border-radius:inherit}
+.app-shell .shop-advice{display:grid;gap:9px;margin:0}
+.app-shell .shop-advice>div{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.app-shell .shop-advice svg{width:19px;height:19px;color:var(--accent)}
+.app-shell .shop-advice dt{font-weight:700;font-size:14px}
+.app-shell .shop-advice dd{margin:0;font-size:13px;line-height:1.35}
+.app-shell .shop-advice dd.sub{color:var(--muted);font-size:12px}
+.app-shell .shop-flow .shop-intro h2{letter-spacing:-.035em}
+
+.app-shell .stylist-pick .pick-tools{height:auto;min-height:44px;justify-content:space-between}
+.app-shell .stylist-pick .pick-tools .pick-back{width:auto;display:inline-flex;align-items:center;margin:0;padding:0;transform:none;font-size:13px;font-weight:600}
+.app-shell .shop-flow .shop-back{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:0 0 6px;color:var(--accent);font-size:13px;font-weight:600}
+.app-shell .shop-result-actions button:not(.primary){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 8px;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink);background:transparent;border:1px solid var(--line)}
+.app-shell .shop-result-actions button:not(.primary) svg{width:15px;height:15px;flex:none}
+.app-shell .shop-result-actions button:focus-visible,.app-shell .pick-tools .pick-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app-shell .shop-flow #shop-not-now{min-height:44px;margin-inline-start:8px}
+
+/* Keep the main scroll area and the bottom navigation in separate flex rows. */
+.app-shell.phone #screen{flex:1 1 0;min-block-size:0;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block-end:20px}
+.app-shell.phone #tabs,.app-shell.phone #today-primary-dock{flex:0 0 auto}
+.app-shell.phone #tabs{padding-block-end:env(safe-area-inset-bottom,0px)}
+.app-shell #screen.screen-today>.page:has(.stylist-intake){padding-block-end:28px}
+.app-shell .stylist-form :is(.impressions,#extra-impressions) .choice-chip input:checked+span{
+ background:var(--soft);color:var(--accent);border-color:var(--accent)
+}
+.app-shell .shop-result-actions .shop-preview-note,
+.app-shell .shop-result-actions #shop-try-on{grid-column:1/-1}
+.app-shell .shop-result-actions .shop-preview-note{margin:0;color:var(--muted);font-size:12px}
+.app-shell .shop-flow #shop-try-on:not(.primary){font-weight:500}
+.app-shell .piece-swap-panel{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.app-shell .piece-swap-heading{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.app-shell .piece-swap-heading h3{margin:2px 0 8px}
+.app-shell .piece-swap-heading button{min-width:44px;min-height:44px;padding:0;font-size:24px}
+.app-shell .piece-swap-panel>p{color:var(--muted);font-size:13px;line-height:1.45}
+.app-shell .swap-current,.app-shell .swap-alternatives{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:10px 0 16px}
+.app-shell :is(.swap-current,.swap-alternatives) button{display:grid;grid-template-rows:86px auto;gap:6px;align-items:center;min-width:0;padding:8px;font-size:12px;line-height:1.25}
+.app-shell :is(.swap-current,.swap-alternatives) button img,.app-shell :is(.swap-current,.swap-alternatives) button svg{width:100%;height:82px;object-fit:contain}
+.app-shell .swap-current button.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.app-shell .swap-preview{padding:12px;border:1px dashed var(--line);border-radius:8px}
+.app-shell .swap-preview .outfit-piece-strip{margin-top:8px}
+.app-shell .shop-score-explanation{color:var(--muted);line-height:1.4}
+@media(max-width:420px){.app-shell .swap-current,.app-shell .swap-alternatives{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px) and (max-height:700px){
+ .app-shell .stylist-intake{padding-block-start:8px}
+ .app-shell .stylist-intake h2{font-size:clamp(22px,6.2vw,28px)}
+}
+
+/* The still life fills spare space on Today without adding scroll height. */
+@media (max-width:650px) and (min-height:740px) {
+ .app-shell #screen.screen-today>.page:has(.stylist-intake) {
+  display:flex;
+  flex-direction:column;
+  padding-block-end:0;
+ }
+ .app-shell .stylist-intake {flex:none;width:100%;padding-block-end:20px}
+ .app-shell #screen.screen-today>.page:has(.stylist-intake)::after {
+  content:"";
+  display:block;
+  flex:1 1 0;
+  min-block-size:0;
+  margin-inline:calc(-1 * var(--gutter));
+  background:url('/assets/today/morning-knit.jpg') center 58% / cover no-repeat;
+  mask-image:linear-gradient(to bottom,transparent,#000 42px);
+  pointer-events:none;
+ }
+ body.dark .app-shell #screen.screen-today>.page:has(.stylist-intake)::after {
+  opacity:.56;
+ }
 }
